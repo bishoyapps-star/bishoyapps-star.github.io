@@ -4,25 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الكلمة – كلمات متقاطعة من الكتاب المقدس | Al-Kalima</title>
+<meta name="description" content="كلمات متقاطعة وامتحانات وحفظ آيات من الكتاب المقدس، عربي وإنجليزي، بدون إعلانات.">
+<link rel="icon" href="icon.png">
 <style>
-:root { --bg:#ffffff; --fg:#1d1d2b; --muted:#555; --accent:#2a3a9c; }
-@media (prefers-color-scheme: dark) { :root { --bg:#14152a; --fg:#ececf5; --muted:#b5b5c8; --accent:#9fb0ff; } }
+:root { --bg:#ffffff; --fg:#1d1d2b; --muted:#555; --accent:#2a3a9c; --btn:#3a2a9e; --btnfg:#fff; --card:#f2f1fb; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14152a; --fg:#ececf5; --muted:#b5b5c8; --accent:#9fb0ff; --btn:#6d5bff; --btnfg:#fff; --card:#1f2140; } }
 body { margin:0; background:var(--bg); color:var(--fg); font:19px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif; text-align:center; }
-main { max-width:680px; margin:0 auto; padding:48px 16px; }
-h1 { font-size:2.2em; margin:0; color:var(--accent); }
+main { max-width:680px; margin:0 auto; padding:40px 16px; }
+.icon { width:120px; height:120px; border-radius:28px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+h1 { font-size:2.2em; margin:12px 0 0; color:var(--accent); }
 p { margin:10px 0; }
 .en { direction:ltr; }
 .muted { color:var(--muted); }
 a { color:var(--accent); }
+.stores { display:flex; flex-direction:column; gap:14px; margin:26px auto; max-width:380px; }
+.store { display:block; text-decoration:none; background:var(--btn); color:var(--btnfg); border-radius:18px; padding:16px 18px; font-size:1.15em; font-weight:700; line-height:1.4; }
+.store small { display:block; font-weight:400; font-size:.75em; opacity:.9; }
+.store.other { background:var(--card); color:var(--fg); }
 </style>
 </head>
 <body>
 <main>
+<img class="icon" src="icon.png" alt="">
 <h1>الكلمة</h1>
 <p>كلمات متقاطعة وامتحانات وحفظ آيات من الكتاب المقدس، عربي وإنجليزي، بدون إعلانات.</p>
 <p class="en" lang="en"><strong>Al-Kalima: Bible Crosswords</strong> — crosswords, chapter quizzes and verse memory. Arabic &amp; English. No ads.</p>
+<div class="stores" id="stores">
+<a class="store" id="ios" href="https://apps.apple.com/app/id6843452478">للآيفون والآيباد<small>App Store · iPhone &amp; iPad</small></a>
+<a class="store" id="android" href="https://play.google.com/store/apps/details?id=com.alkalima.crossword">للأندرويد<small>Google Play · Android</small></a>
+</div>
 <p><a href="privacy.html">سياسة الخصوصية · Privacy Policy</a></p>
 <p class="muted">التواصل · Contact: <a href="mailto:bishoy.apps@gmail.com">bishoy.apps@gmail.com</a></p>
 </main>
+<script>
+(function(){var u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/i.test(u),s=document.getElementById("stores");
+if(ios){s.insertBefore(document.getElementById("ios"),s.firstChild);document.getElementById("android").className="store other";}
+else if(and){s.insertBefore(document.getElementById("android"),s.firstChild);document.getElementById("ios").className="store other";}})();
+</script>
 </body>
 </html>

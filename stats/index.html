@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أرقام الكلمة">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>أرقام الكلمة</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f3ee;
+    --surface-1: #ffffff;
+    --line: #e4ded4;
+    --grid: #ece7df;
+    --text-primary: #191919;
+    --text-secondary: #5f5a52;
+    --accent: #1f3f8a;
+    --series-1: #257de0;   /* Google Play */
+    --series-2: #f47230;   /* App Store */
+    --good: #1d7a33;
+    --warn-bg: #fff4dc;
+    --warn-text: #6b4a00;
+    --danger: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121212;
+      --surface-1: #191919;
+      --line: #2e2e2e;
+      --grid: #262626;
+      --text-primary: #efefef;
+      --text-secondary: #a9a9a9;
+      --accent: #9bb6ff;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --good: #4cc36a;
+      --warn-bg: #3a2f12;
+      --warn-text: #ffd98a;
+      --danger: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font-family: -apple-system, "SF Arabic", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+    font-size: 20px; line-height: 1.55;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 30px; margin: 4px 0 2px; line-height: 1.3; }
+  h2 { font-size: 24px; margin: 0 0 10px; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 17px; }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; margin: 14px 0;
+  }
+  button, .btn {
+    font: inherit; font-weight: 700; border-radius: 14px; border: 0; cursor: pointer;
+    padding: 14px 18px; min-height: 56px;
+  }
+  .btn-main { background: var(--accent); color: #fff; width: 100%; font-size: 22px; }
+  @media (prefers-color-scheme: dark) { .btn-main { color: #111; } }
+  .btn-soft { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* lock screen */
+  #lock { text-align: center; padding-top: 6vh; }
+  #lock img { width: 96px; height: 96px; border-radius: 22px; }
+  #pin {
+    font: inherit; font-size: 40px; letter-spacing: 12px; text-align: center; direction: ltr;
+    width: 100%; max-width: 320px; padding: 12px; margin: 18px auto 12px; display: block;
+    border-radius: 14px; border: 2px solid var(--line); background: var(--surface-1); color: var(--text-primary);
+  }
+  .remember { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 6px 0 18px; font-size: 19px; }
+  .remember input { width: 26px; height: 26px; }
+  #lockMsg { min-height: 32px; font-weight: 700; color: var(--danger); }
+
+  /* header */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .top .btn-soft { min-height: 48px; padding: 8px 14px; font-size: 18px; }
+
+  /* hero */
+  .hero { text-align: center; }
+  .hero .num { font-size: 72px; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+  .hero .label { font-size: 22px; font-weight: 700; }
+  .split { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: 20px; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -1px; margin-inline-end: 6px; }
+
+  /* store cards */
+  .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 420px) { .stores { grid-template-columns: 1fr; } }
+  .store h2 { display: flex; align-items: center; gap: 8px; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--grid); }
+  .kv:first-of-type { border-top: 0; }
+  .kv b { font-size: 26px; }
+  .note { background: var(--warn-bg); color: var(--warn-text); border-radius: 12px; padding: 10px 12px; font-size: 18px; margin-top: 8px; }
+
+  /* period filter */
+  .seg { display: flex; gap: 8px; margin: 18px 0 6px; }
+  .seg button { flex: 1; background: var(--surface-1); color: var(--text-primary); border: 2px solid var(--line); min-height: 54px; font-size: 19px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #111; } }
+  .period-total { text-align: center; font-size: 20px; margin: 4px 0 0; }
+  .period-total b { font-size: 26px; }
+
+  /* chart */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 18px; margin-bottom: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .chart text { font-size: 15px; fill: var(--text-secondary); font-family: inherit; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.15); white-space: nowrap; display: none; z-index: 2;
+  }
+  details summary { cursor: pointer; font-weight: 700; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 19px; }
+  th, td { padding: 10px 6px; text-align: start; border-bottom: 1px solid var(--grid); }
+  th { font-size: 16px; color: var(--text-secondary); font-weight: 700; }
+  td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
+  td.tot { font-weight: 800; }
+  .flag { font-size: 24px; margin-inline-end: 6px; }
+
+  .foot { font-size: 17px; }
+  .foot li { margin: 4px 0; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions button { flex: 1; }
+
+  @media print {
+    body { background: #fff; padding: 0; font-size: 14pt; }
+    .card { break-inside: avoid; border-color: #ccc; }
+    .seg, .actions, .top .btn-soft, details summary { display: none !important; }
+    details > *:not(summary) { display: block !important; }
+    .tip { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lock">
+    <img src="../icon.png" alt="">
+    <h1>أرقام الكلمة</h1>
+    <p class="muted">اكتب الرقم السري (PIN)</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="الرقم السري" autocomplete="off">
+      <label class="remember"><input type="checkbox" id="remember"> افتكرني على الموبايل ده</label>
+      <button class="btn btn-main" type="submit" id="openBtn">افتح</button>
+    </form>
+    <p id="lockMsg" role="alert"></p>
+  </section>
+
+  <main id="app" hidden>
+    <div class="top">
+      <div>
+        <h1>أرقام الكلمة</h1>
+        <div class="muted small" id="updated"></div>
+      </div>
+      <button class="btn btn-soft" id="lockBtn" type="button">🔒 قفل</button>
+    </div>
+
+    <section class="card hero" aria-live="polite">
+      <div class="label">إجمالي التحميلات من الأول</div>
+      <div class="num" id="heroNum">–</div>
+      <div class="split" id="heroSplit"></div>
+    </section>
+
+    <div class="stores">
+      <section class="card store" id="gCard"></section>
+      <section class="card store" id="aCard"></section>
+    </div>
+
+    <div class="seg" role="group" aria-label="المدة">
+      <button type="button" data-p="7">٧ أيام</button>
+      <button type="button" data-p="30">٣٠ يوم</button>
+      <button type="button" data-p="all" aria-pressed="true">الكل</button>
+    </div>
+    <p class="period-total" id="periodTotal"></p>
+
+    <section class="card">
+      <h2>التحميلات كل يوم</h2>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+      <details>
+        <summary>عرض الأرقام يوم بيوم</summary>
+        <table id="dayTable"></table>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>كل بلد كام</h2>
+      <table id="ctyTable"></table>
+    </section>
+
+    <section class="card foot">
+      <h2>ملاحظات</h2>
+      <ul id="notes"></ul>
+      <div class="actions">
+        <button class="btn btn-soft" type="button" id="printBtn">🖨️ اطبع / احفظ PDF</button>
+        <button class="btn btn-soft" type="button" id="reloadBtn">🔄 حدّث</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DATA_URL = "data.json";
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("ar-EG");
+  var n = function (x) { return nf.format(x || 0); };
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(["ar"], { type: "region" }); } catch (e) {}
+
+  function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+  async function decrypt(box, pin) {
+    var enc = new TextEncoder();
+    var base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(box.salt), iterations: box.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function fetchBox() {
+    var r = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("fetch " + r.status);
+    return r.json();
+  }
+
+  // ---------- date helpers (dates are plain YYYY-MM-DD report days)
+  function parseDay(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function dayStr(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  var DAY = 86400000;
+  var fmtDay = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", timeZone: "UTC" });
+  var fmtDayShort = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "numeric", timeZone: "UTC" });
+  var fmtWhen = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+
+  function flag(cc) {
+    if (!/^[A-Z]{2}$/.test(cc)) return "🌐";
+    return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
+  }
+  function cname(cc) {
+    if (!/^[A-Z]{2}$/.test(cc)) return "غير معروف";
+    try { return regionNames ? regionNames.of(cc) : cc; } catch (e) { return cc; }
+  }
+
+  // ---------- model
+  var D = null, period = "all";
+
+  function model() {
+    var g = D.google || {}, a = D.apple || {};
+    var gDays = g.days || {}, aDays = a.days || {};
+    var all = Object.keys(gDays).concat(Object.keys(aDays)).sort();
+    var first = all.length ? all[0] : null;
+    var lastG = g.last, lastA = a.last;
+    var last = [lastG, lastA].filter(Boolean).sort().pop() || first;
+    return { g: g, a: a, gDays: gDays, aDays: aDays, first: first, last: last };
+  }
+
+  function sumG(days, from, to) {
+    var t = { ui: 0, uu: 0 }, byC = {};
+    Object.keys(days).forEach(function (d) {
+      if ((from && d < from) || (to && d > to)) return;
+      var cs = days[d];
+      Object.keys(cs).forEach(function (cc) {
+        t.ui += cs[cc].ui || 0; t.uu += cs[cc].uu || 0;
+        byC[cc] = (byC[cc] || 0) + (cs[cc].ui || 0);
+      });
+    });
+    return { t: t, byC: byC };
+  }
+  function sumA(days, from, to) {
+    var t = { d: 0, r: 0 }, byC = {};
+    Object.keys(days).forEach(function (d) {
+      if ((from && d < from) || (to && d > to)) return;
+      var cs = days[d];
+      Object.keys(cs).forEach(function (cc) {
+        t.d += cs[cc].d || 0; t.r += cs[cc].r || 0;
+        byC[cc] = (byC[cc] || 0) + (cs[cc].d || 0);
+      });
+    });
+    return { t: t, byC: byC };
+  }
+  function activeNow(g) {
+    if (!g.last || !g.days || !g.days[g.last]) return null;
+    var cs = g.days[g.last], s = 0;
+    Object.keys(cs).forEach(function (cc) { s += cs[cc].ad || 0; });
+    return s;
+  }
+
+  function gOk(m) { return m.g.status === "ok"; }
+  function aOk(m) { return m.a.status === "ok"; }
+
+  // ---------- render
+  function render() {
+    var m = model();
+    $("updated").textContent = "آخر تحديث: " + fmtWhen.format(new Date(D.updated));
+
+    var G = sumG(m.gDays), A = sumA(m.aDays);
+    var total = (gOk(m) ? G.t.ui : 0) + (aOk(m) ? A.t.d : 0);
+    $("heroNum").textContent = n(total);
+    $("heroSplit").innerHTML =
+      '<span><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي <b>' + (gOk(m) ? n(G.t.ui) : "…") + '</b></span>' +
+      '<span><i class="dot" style="background:var(--series-2)"></i>أبل <b>' + (aOk(m) ? n(A.t.d) : "…") + '</b></span>';
+
+    // store cards
+    var act = activeNow(m.g);
+    $("gCard").innerHTML = '<h2><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</h2>' + (gOk(m) ?
+      kv("تحميلات", n(G.t.ui)) + kv("على الموبايلات دلوقتي", act == null ? "–" : n(act)) + kv("مسحوه", n(G.t.uu)) +
+      '<div class="muted small">الأرقام لحد ' + fmtDay.format(parseDay(m.g.last)) + '</div>'
+      : '<div class="note">⏳ مستني جوجل يفعّل صلاحية قراءة التقارير. عادةً من كام ساعة لحد يوم، والأرقام هتظهر هنا لوحدها.</div>');
+    $("aCard").innerHTML = '<h2><i class="dot" style="background:var(--series-2)"></i>أبل</h2>' + (aOk(m) ?
+      kv("تحميلات", n(A.t.d)) + kv("رجعوا نزّلوه تاني", n(A.t.r)) +
+      '<div class="muted small">الأرقام لحد ' + (m.a.last ? fmtDay.format(parseDay(m.a.last)) : "–") + '</div>'
+      : '<div class="note">⚠️ أرقام أبل مش واصلة دلوقتي.</div>');
+
+    renderPeriod(m);
+
+    // notes
+    var notes = [
+      "جوجل وأبل بيتأخروا يوم أو اتنين في الأرقام، فالنهارده وامبارح ممكن يكونوا ناقصين.",
+      "«تحميلات جوجل» = عدد الناس اللي نزّلوا البرنامج (المختبرين جوّاهم). «تحميلات أبل» = أول مرة بس، ومن غير التحديثات.",
+      "البلد في أبل حسب بلد حساب أبل، مش مكان الشخص.",
+      "الصفحة بتتحدّث لوحدها مرتين في اليوم (٧ الصبح و٥ العصر تقريباً)."
+    ];
+    $("notes").innerHTML = notes.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  }
+
+  function kv(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+
+  function range(m) {
+    if (!m.first) return null;
+    var end = parseDay(m.last), start = parseDay(m.first);
+    if (period !== "all") start = Math.max(start, end - (Number(period) - 1) * DAY);
+    return { from: dayStr(start), to: dayStr(end), start: start, end: end };
+  }
+
+  function renderPeriod(m) {
+    var r = range(m);
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.p === period)); });
+    if (!r) { $("periodTotal").textContent = ""; $("chart").querySelector("svg") && $("chart").querySelector("svg").remove(); return; }
+    var G = sumG(m.gDays, r.from, r.to), A = sumA(m.aDays, r.from, r.to);
+    var pt = (gOk(m) ? G.t.ui : 0) + (aOk(m) ? A.t.d : 0);
+    $("periodTotal").innerHTML = period === "all"
+      ? "من " + fmtDay.format(r.start) + " لحد " + fmtDay.format(r.end)
+      : "في المدة دي: <b>" + n(pt) + "</b> تحميل (" + fmtDay.format(r.start) + " – " + fmtDay.format(r.end) + ")";
+
+    // days series
+    var days = [];
+    for (var t = r.start; t <= r.end; t += DAY) {
+      var ds = dayStr(t), g = 0, a = 0;
+      var gd = m.gDays[ds] || {}, ad = m.aDays[ds] || {};
+      Object.keys(gd).forEach(function (cc) { g += gd[cc].ui || 0; });
+      Object.keys(ad).forEach(function (cc) { a += ad[cc].d || 0; });
+      days.push({ d: ds, t: t, g: gOk(m) ? g : 0, a: aOk(m) ? a : 0 });
+    }
+    drawChart(days, m);
+    dayTable(days, m);
+    countryTable(G.byC, A.byC, m);
+  }
+
+  function drawChart(days, m) {
+    var box = $("chart"), old = box.querySelector("svg"); if (old) old.remove();
+    var series = [];
+    if (gOk(m)) series.push({ k: "g", name: "جوجل بلاي", c: "var(--series-1)" });
+    if (aOk(m)) series.push({ k: "a", name: "أبل", c: "var(--series-2)" });
+    $("legend").innerHTML = series.map(function (s) { return '<span><i class="dot" style="background:' + s.c + '"></i>' + s.name + '</span>'; }).join("");
+    var W = Math.max(320, Math.round(box.clientWidth || 340)), H = 240;
+    var padL = 34, padR = 8, padT = 12, padB = 34;
+    var maxV = 1; days.forEach(function (d) { maxV = Math.max(maxV, d.g, d.a); });
+    var step = maxV <= 5 ? 1 : maxV <= 10 ? 2 : maxV <= 25 ? 5 : maxV <= 50 ? 10 : Math.ceil(maxV / 5 / 10) * 10;
+    var top = Math.ceil(maxV / step) * step;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var colW = plotW / days.length;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "رسم التحميلات كل يوم");
+    svg.style.direction = "ltr";
+    // x runs left->right in time (dates read naturally on a chart even in Arabic pages)
+    function y(v) { return padT + plotH - (v / top) * plotH; }
+    for (var v = 0; v <= top; v += step) {
+      var gl = document.createElementNS(ns, "line");
+      gl.setAttribute("x1", padL); gl.setAttribute("x2", W - padR);
+      gl.setAttribute("y1", y(v)); gl.setAttribute("y2", y(v));
+      gl.setAttribute("stroke", v === 0 ? "var(--text-secondary)" : "var(--grid)");
+      gl.setAttribute("stroke-width", v === 0 ? 1 : 1);
+      svg.appendChild(gl);
+      var tl = document.createElementNS(ns, "text");
+      tl.setAttribute("x", padL - 6); tl.setAttribute("y", y(v) + 5); tl.setAttribute("text-anchor", "end");
+      tl.textContent = n(v); svg.appendChild(tl);
+    }
+    var gap = 2, nS = series.length || 1;
+    var groupW = Math.min(colW * 0.8, 40), barW = Math.max(2, (groupW - gap * (nS - 1)) / nS);
+    var labelEvery = Math.max(1, Math.ceil(days.length / Math.floor(plotW / 56)));
+    var lastI = days.length - 1, showLast = lastI % labelEvery >= Math.ceil(labelEvery * 0.8);
+    days.forEach(function (d, i) {
+      var cx = padL + colW * i + colW / 2, x0 = cx - groupW / 2;
+      series.forEach(function (s, j) {
+        var val = d[s.k]; if (!val) return;
+        var h = Math.max(3, (val / top) * plotH), x = x0 + j * (barW + gap), yy = padT + plotH - h, r = Math.min(4, barW / 2, h);
+        var p = document.createElementNS(ns, "path");
+        p.setAttribute("d", "M" + x + "," + (padT + plotH) + " V" + (yy + r) + " Q" + x + "," + yy + " " + (x + r) + "," + yy +
+          " H" + (x + barW - r) + " Q" + (x + barW) + "," + yy + " " + (x + barW) + "," + (yy + r) + " V" + (padT + plotH) + " Z");
+        p.setAttribute("fill", s.c);
+        svg.appendChild(p);
+      });
+      if (i % labelEvery === 0 || (i === lastI && showLast)) {
+        var xl = document.createElementNS(ns, "text");
+        var anchor = cx + 26 > W ? "end" : cx - 26 < padL ? "start" : "middle";
+        xl.setAttribute("x", anchor === "end" ? W - 2 : anchor === "start" ? Math.max(2, cx - colW / 2) : cx);
+        xl.setAttribute("y", H - 10); xl.setAttribute("text-anchor", anchor);
+        xl.textContent = fmtDayShort.format(d.t); svg.appendChild(xl);
+      }
+      var hit = document.createElementNS(ns, "rect");
+      hit.setAttribute("x", padL + colW * i); hit.setAttribute("y", padT); hit.setAttribute("width", colW); hit.setAttribute("height", plotH + 20);
+      hit.setAttribute("fill", "transparent");
+      hit.addEventListener("mouseenter", function () { showTip(d, cx, W, series); });
+      hit.addEventListener("click", function () { showTip(d, cx, W, series); });
+      hit.addEventListener("mouseleave", hideTip);
+      svg.appendChild(hit);
+    });
+    box.appendChild(svg);
+  }
+
+  function showTip(d, cx, W, series) {
+    var tip = $("tip"), box = $("chart");
+    tip.innerHTML = "<b>" + fmtDay.format(d.t) + "</b><br>" + series.map(function (s) {
+      return '<i class="dot" style="background:' + s.c + '"></i>' + s.name + ": <b>" + n(d[s.k]) + "</b>";
+    }).join("<br>");
+    tip.style.display = "block";
+    var px = cx / W * box.clientWidth, tw = tip.offsetWidth;
+    var left = Math.min(Math.max(0, px - tw / 2), box.clientWidth - tw);
+    tip.style.left = left + "px"; tip.style.top = "0px";
+  }
+  function hideTip() { $("tip").style.display = "none"; }
+  document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".chart")) hideTip(); });
+
+  function dayTable(days, m) {
+    var rows = days.slice().reverse().map(function (d) {
+      return "<tr><td>" + fmtDay.format(d.t) + '</td><td class="n">' + (gOk(m) ? n(d.g) : "…") + '</td><td class="n">' + (aOk(m) ? n(d.a) : "…") +
+        '</td><td class="n tot">' + n(d.g + d.a) + "</td></tr>";
+    }).join("");
+    $("dayTable").innerHTML = '<thead><tr><th>اليوم</th><th class="n">جوجل</th><th class="n">أبل</th><th class="n">المجموع</th></tr></thead><tbody>' + rows + "</tbody>";
+  }
+
+  function countryTable(gC, aC, m) {
+    var set = {};
+    Object.keys(gC).forEach(function (c) { set[c] = 1; });
+    Object.keys(aC).forEach(function (c) { set[c] = 1; });
+    var list = Object.keys(set).map(function (c) {
+      var g = gOk(m) ? (gC[c] || 0) : 0, a = aOk(m) ? (aC[c] || 0) : 0;
+      return { c: c, g: g, a: a, t: g + a };
+    }).filter(function (r) { return r.t > 0; }).sort(function (x, y) { return y.t - x.t || cname(x.c).localeCompare(cname(y.c), "ar"); });
+    if (!list.length) { $("ctyTable").innerHTML = '<tbody><tr><td class="muted">مفيش تحميلات في المدة دي.</td></tr></tbody>'; return; }
+    var tg = 0, ta = 0;
+    var rows = list.map(function (r) {
+      tg += r.g; ta += r.a;
+      return '<tr><td><span class="flag">' + flag(r.c) + "</span>" + cname(r.c) + '</td><td class="n">' + (gOk(m) ? n(r.g) : "…") +
+        '</td><td class="n">' + (aOk(m) ? n(r.a) : "…") + '</td><td class="n tot">' + n(r.t) + "</td></tr>";
+    }).join("");
+    rows += '<tr><td><b>المجموع (' + n(list.length) + ' بلد)</b></td><td class="n"><b>' + (gOk(m) ? n(tg) : "…") + '</b></td><td class="n"><b>' + (aOk(m) ? n(ta) : "…") + '</b></td><td class="n tot">' + n(tg + ta) + "</td></tr>";
+    $("ctyTable").innerHTML = '<thead><tr><th>البلد</th><th class="n">جوجل</th><th class="n">أبل</th><th class="n">المجموع</th></tr></thead><tbody>' + rows + "</tbody>";
+  }
+
+  // ---------- flow
+  async function open(pin, remember) {
+    $("lockMsg").textContent = "";
+    $("openBtn").disabled = true; $("openBtn").textContent = "بيفتح…";
+    try {
+      var box = await fetchBox();
+      try { D = await decrypt(box, pin); }
+      catch (e) { $("lockMsg").textContent = "الرقم غلط، جرّب تاني."; store.del("alk_pin"); return false; }
+      if (remember) store.set("alk_pin", pin);
+      $("lock").hidden = true; $("app").hidden = false;
+      render();
+      return true;
+    } catch (e) {
+      $("lockMsg").textContent = "مش قادر أجيب الأرقام دلوقتي. اتأكد من النت وجرّب تاني.";
+      return false;
+    } finally {
+      $("openBtn").disabled = false; $("openBtn").textContent = "افتح";
+    }
+  }
+
+  $("lockForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var pin = $("pin").value.replace(/\D/g, "");
+    if (pin.length < 4) { $("lockMsg").textContent = "اكتب الرقم السري كامل."; return; }
+    open(pin, $("remember").checked);
+  });
+  $("lockBtn").addEventListener("click", function () {
+    store.del("alk_pin"); D = null; $("pin").value = ""; $("app").hidden = true; $("lock").hidden = false;
+  });
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () { period = b.dataset.p; hideTip(); renderPeriod(model()); });
+  });
+  $("printBtn").addEventListener("click", function () { var d = document.querySelector("details"); if (d) d.open = true; window.print(); });
+  $("reloadBtn").addEventListener("click", function () { var p = store.get("alk_pin"); if (p) open(p, true); else location.reload(); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (D) renderPeriod(model()); }, 150); });
+
+  var saved = store.get("alk_pin");
+  if (saved) { $("remember").checked = true; open(saved, true); }
+})();
+</script>
+</body>
+</html>

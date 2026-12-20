@@ -135,7 +135,7 @@
   .flag { font-size: 24px; margin-inline-end: 6px; }
 
   .hb { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 6px 0 12px; }
-  .hb .lab { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb .lab { font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
   .hb .val { font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
   .hb .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; margin-bottom: 6px; }
   .hb .bar i { display: block; height: 100%; border-radius: 4px; }
@@ -636,16 +636,24 @@
       html += '<h3><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</h3>' + pending("جوجل");
     }
     if (aOk(m)) {
-      var dev = {}, ver = {};
+      var dev = {}, ver = {}, verD = {}, verU = {};
       (m.a.rows || []).forEach(function (x) {
         if (!inRange(x[0], r)) return;
-        if (x[2] === "d") dev[x[3] || "?"] = (dev[x[3] || "?"] || 0) + x[5];
-        if (x[2] === "d" || x[2] === "u") ver[x[4] || "?"] = (ver[x[4] || "?"] || 0) + x[5];
+        var v = x[4] || "?";
+        if (x[2] === "d") { dev[x[3] || "?"] = (dev[x[3] || "?"] || 0) + x[5]; verD[v] = (verD[v] || 0) + x[5]; }
+        if (x[2] === "u") verU[v] = (verU[v] || 0) + x[5];
+        if (x[2] === "d" || x[2] === "u") ver[v] = (ver[v] || 0) + x[5];
       });
       var toList = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
       html += '<h3><i class="dot" style="background:var(--series-2)"></i>أبل</h3>';
       html += "<h3>📱 آيفون ولا آيباد (تحميلات)</h3>" + hbars(toList(dev), "var(--series-2)");
-      html += "<h3>🔢 نسخة البرنامج (تحميل + تحديث)</h3>" + hbars(toList(ver), "var(--series-2)", function (k) { return "نسخة " + esc(k); });
+      html += "<h3>🔢 كل نسخة اتنزّلت كام مرة</h3>" + hbars(toList(ver), "var(--series-2)", function (k) {
+        var parts = [];
+        if (verD[k]) parts.push(n(verD[k]) + " تحميل جديد");
+        if (verU[k]) parts.push(n(verU[k]) + " تحديث");
+        return "نسخة " + esc(k) + ' <span class="muted small">(' + parts.join(" + ") + ")</span>";
+      });
+      html += '<p class="muted small">التحميل الجديد = حد نزّل البرنامج لأول مرة. التحديث = حد كان عنده نسخة قديمة وحدّثها. عشان كده مجموع النسخ أكبر من عدد التحميلات.</p>';
     }
     $("devBox").innerHTML = html;
   }

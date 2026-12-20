@@ -203,8 +203,8 @@
     </div>
 
     <div class="seg" role="group" aria-label="المدة">
-      <button type="button" data-p="7">٧ أيام</button>
-      <button type="button" data-p="30">٣٠ يوم</button>
+      <button type="button" data-p="7">7 أيام</button>
+      <button type="button" data-p="30">30 يوم</button>
       <button type="button" data-p="all" aria-pressed="true">الكل</button>
     </div>
     <p class="period-total" id="periodTotal"></p>
@@ -267,7 +267,7 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   var $ = function (id) { return document.getElementById(id); };
-  var nf = new Intl.NumberFormat("ar-EG");
+  var nf = new Intl.NumberFormat("ar-EG-u-nu-latn");
   var n = function (x) { return nf.format(x || 0); };
   var regionNames = null;
   try { regionNames = new Intl.DisplayNames(["ar"], { type: "region" }); } catch (e) {}
@@ -294,9 +294,9 @@
   function parseDay(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
   function dayStr(ms) { return new Date(ms).toISOString().slice(0, 10); }
   var DAY = 86400000;
-  var fmtDay = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", timeZone: "UTC" });
-  var fmtDayShort = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "numeric", timeZone: "UTC" });
-  var fmtWhen = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+  var fmtDay = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" });
+  var fmtDayShort = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "numeric", timeZone: "UTC" });
+  var fmtWhen = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
 
   function flag(cc) {
     if (!/^[A-Z]{2}$/.test(cc)) return "🌐";
@@ -385,7 +385,7 @@
       "جوجل وأبل بيتأخروا يوم أو اتنين في الأرقام، فالنهارده وامبارح ممكن يكونوا ناقصين.",
       "«تحميلات جوجل» = عدد الناس اللي نزّلوا البرنامج (المختبرين جوّاهم). «تحميلات أبل» = أول مرة بس، ومن غير التحديثات.",
       "البلد في أبل حسب بلد حساب أبل، مش مكان الشخص.",
-      "الصفحة بتتحدّث لوحدها مرتين في اليوم (٧ الصبح و٥ العصر تقريباً)."
+      "الصفحة بتتحدّث لوحدها مرتين في اليوم (7 الصبح و5 العصر تقريباً)."
     ];
     $("notes").innerHTML = notes.map(function (t) { return "<li>" + t + "</li>"; }).join("");
   }
@@ -534,8 +534,8 @@
   // ---------- extra sections
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function starsTxt(v) { var r = Math.round(v || 0); return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r); }
-  function f1(x) { return new Intl.NumberFormat("ar-EG", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); }
-  function pct(x) { return new Intl.NumberFormat("ar-EG", { style: "percent", maximumFractionDigits: 0 }).format(x); }
+  function f1(x) { return new Intl.NumberFormat("ar-EG-u-nu-latn", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); }
+  function pct(x) { return new Intl.NumberFormat("ar-EG-u-nu-latn", { style: "percent", maximumFractionDigits: 0 }).format(x); }
   function inRange(d, r) { return (!r.from || d >= r.from) && (!r.to || d <= r.to); }
   function appleUpdates(m) { var t = 0; (m.a.rows || []).forEach(function (x) { if (x[2] === "u") t += x[5]; }); return t; }
 

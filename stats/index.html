@@ -107,8 +107,11 @@
   .note { background: var(--warn-bg); color: var(--warn-text); border-radius: 12px; padding: 10px 12px; font-size: 18px; margin-top: 8px; }
 
   /* period filter */
-  .seg { display: flex; gap: 8px; margin: 18px 0 6px; }
-  .seg button { flex: 1; background: var(--surface-1); color: var(--text-primary); border: 2px solid var(--line); min-height: 54px; font-size: 19px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 6px; }
+  .seg button { background: var(--surface-1); color: var(--text-primary); border: 2px solid var(--line); min-height: 54px; font-size: 18px; padding: 8px 4px; }
+  .custom { background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 8px 0; }
+  .custom .row { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; margin-bottom: 10px; }
+  .custom input[type=date] { font: inherit; font-size: 20px; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--text-primary); width: 100%; min-height: 54px; }
   .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #111; } }
   .period-total { text-align: center; font-size: 20px; margin: 4px 0 0; }
@@ -203,9 +206,19 @@
     </div>
 
     <div class="seg" role="group" aria-label="المدة">
-      <button type="button" data-p="7">7 أيام</button>
-      <button type="button" data-p="30">30 يوم</button>
+      <button type="button" data-p="1">آخر يوم</button>
+      <button type="button" data-p="7">أسبوع</button>
+      <button type="button" data-p="30">شهر</button>
+      <button type="button" data-p="90">3 شهور</button>
+      <button type="button" data-p="180">6 شهور</button>
+      <button type="button" data-p="365">سنة</button>
       <button type="button" data-p="all" aria-pressed="true">الكل</button>
+      <button type="button" data-p="custom">📅 تاريخ</button>
+    </div>
+    <div class="custom" id="customBox" hidden>
+      <div class="row"><label for="dFrom">من</label><input type="date" id="dFrom"></div>
+      <div class="row"><label for="dTo">لحد</label><input type="date" id="dTo"></div>
+      <button class="btn btn-main" type="button" id="applyRange">اعرض المدة دي</button>
     </div>
     <p class="period-total" id="periodTotal"></p>
 
@@ -295,7 +308,7 @@
   function dayStr(ms) { return new Date(ms).toISOString().slice(0, 10); }
   var DAY = 86400000;
   var fmtDay = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" });
-  var fmtDayShort = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "numeric", timeZone: "UTC" });
+  function shortDay(ms) { var d = new Date(ms); return d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
   var fmtWhen = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
 
   function flag(cc) {
@@ -308,7 +321,7 @@
   }
 
   // ---------- model
-  var D = null, period = "all";
+  var D = null, period = "all", custom = null;
 
   function model() {
     var g = D.google || {}, a = D.apple || {};
@@ -395,7 +408,13 @@
   function range(m) {
     if (!m.first) return null;
     var end = parseDay(m.last), start = parseDay(m.first);
-    if (period !== "all") start = Math.max(start, end - (Number(period) - 1) * DAY);
+    if (period === "custom" && custom) {
+      start = Math.max(start, parseDay(custom.from));
+      end = Math.min(end, parseDay(custom.to));
+      if (end < start) end = start;
+    } else if (period !== "all" && period !== "custom") {
+      start = Math.max(start, end - (Number(period) - 1) * DAY);
+    }
     return { from: dayStr(start), to: dayStr(end), start: start, end: end };
   }
 
@@ -405,9 +424,9 @@
     if (!r) { $("periodTotal").textContent = ""; $("chart").querySelector("svg") && $("chart").querySelector("svg").remove(); return; }
     var G = sumG(m.gDays, r.from, r.to), A = sumA(m.aDays, r.from, r.to);
     var pt = (gOk(m) ? G.t.ui : 0) + (aOk(m) ? A.t.d : 0);
-    $("periodTotal").innerHTML = period === "all"
-      ? "من " + fmtDay.format(r.start) + " لحد " + fmtDay.format(r.end)
-      : "في المدة دي: <b>" + n(pt) + "</b> تحميل (" + fmtDay.format(r.start) + " – " + fmtDay.format(r.end) + ")";
+    $("periodTotal").innerHTML = r.start === r.end
+      ? "يوم " + fmtDay.format(r.start) + ": <b>" + n(pt) + "</b> تحميل"
+      : (period === "all" ? "من الأول: " : "في المدة دي: ") + "<b>" + n(pt) + "</b> تحميل<br>من " + fmtDay.format(r.start) + " لحد " + fmtDay.format(r.end);
 
     // days series
     var days = [];
@@ -478,7 +497,7 @@
         var anchor = cx + 26 > W ? "end" : cx - 26 < padL ? "start" : "middle";
         xl.setAttribute("x", anchor === "end" ? W - 2 : anchor === "start" ? Math.max(2, cx - colW / 2) : cx);
         xl.setAttribute("y", H - 10); xl.setAttribute("text-anchor", anchor);
-        xl.textContent = fmtDayShort.format(d.t); svg.appendChild(xl);
+        xl.textContent = shortDay(d.t); svg.appendChild(xl);
       }
       var hit = document.createElementNS(ns, "rect");
       hit.setAttribute("x", padL + colW * i); hit.setAttribute("y", padT); hit.setAttribute("width", colW); hit.setAttribute("height", plotH + 20);
@@ -698,7 +717,28 @@
     store.del("alk_pin"); D = null; $("pin").value = ""; $("app").hidden = true; $("lock").hidden = false;
   });
   document.querySelectorAll(".seg button").forEach(function (b) {
-    b.addEventListener("click", function () { period = b.dataset.p; hideTip(); renderPeriod(model()); });
+    b.addEventListener("click", function () {
+      hideTip();
+      if (b.dataset.p === "custom") {
+        var m = model(), r = range(m);
+        if (!r) return;
+        $("dFrom").min = $("dTo").min = m.first; $("dFrom").max = $("dTo").max = m.last;
+        $("dFrom").value = (custom && custom.from) || r.from; $("dTo").value = (custom && custom.to) || r.to;
+        $("customBox").hidden = false;
+        document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        $("dFrom").focus();
+        return;
+      }
+      $("customBox").hidden = true;
+      period = b.dataset.p; renderPeriod(model());
+    });
+  });
+  $("applyRange").addEventListener("click", function () {
+    var f = $("dFrom").value, t = $("dTo").value;
+    if (!f || !t) return;
+    if (t < f) { var x = f; f = t; t = x; }
+    custom = { from: f, to: t }; period = "custom"; hideTip(); renderPeriod(model());
+    $("periodTotal").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   $("printBtn").addEventListener("click", function () { var d = document.querySelector("details"); if (d) d.open = true; window.print(); });
   $("reloadBtn").addEventListener("click", function () { var p = store.get("alk_pin"); if (p) open(p, true); else location.reload(); });

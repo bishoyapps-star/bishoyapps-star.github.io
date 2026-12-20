@@ -134,6 +134,25 @@
   td.tot { font-weight: 800; }
   .flag { font-size: 24px; margin-inline-end: 6px; }
 
+  .hb { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 6px 0 12px; }
+  .hb .lab { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb .val { font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .hb .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; margin-bottom: 6px; }
+  .hb .bar i { display: block; height: 100%; border-radius: 4px; }
+  h3 { font-size: 20px; margin: 14px 0 4px; display: flex; align-items: center; gap: 6px; }
+  .stars { color: #e0a100; letter-spacing: 2px; font-size: 22px; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { .stars { color: #f2c14e; } }
+  .rate { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--grid); }
+  .rate:first-of-type { border-top: 0; }
+  .rate b { font-size: 26px; }
+  .rev { border-top: 1px solid var(--grid); padding: 12px 0; }
+  .rev .meta { font-size: 16px; color: var(--text-secondary); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rev .ttl { font-weight: 800; margin-top: 4px; }
+  .rev .body { white-space: pre-wrap; }
+  .big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 6px 0 10px; }
+  .big3 div { background: var(--bg); border-radius: 12px; padding: 8px 4px; }
+  .big3 b { display: block; font-size: 26px; }
+  .big3 span { font-size: 15px; color: var(--text-secondary); }
   .foot { font-size: 17px; }
   .foot li { margin: 4px 0; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -203,6 +222,28 @@
     <section class="card">
       <h2>كل بلد كام</h2>
       <table id="ctyTable"></table>
+    </section>
+
+    <section class="card" id="starsCard">
+      <h2>⭐ النجوم والتعليقات</h2>
+      <div id="starsBox"></div>
+      <h3>💬 التعليقات المكتوبة</h3>
+      <div id="revBox"></div>
+    </section>
+
+    <section class="card" id="storeCard">
+      <h2>🛒 صفحة البرنامج في جوجل بلاي</h2>
+      <div id="storeBox"></div>
+    </section>
+
+    <section class="card" id="devCard">
+      <h2>📱 الموبايلات واللغات</h2>
+      <div id="devBox"></div>
+    </section>
+
+    <section class="card" id="crashCard">
+      <h2>🐞 الأعطال</h2>
+      <div id="crashBox"></div>
     </section>
 
     <section class="card foot">
@@ -332,11 +373,12 @@
       '<div class="muted small">الأرقام لحد ' + fmtDay.format(parseDay(m.g.last)) + '</div>'
       : '<div class="note">⏳ مستني جوجل يفعّل صلاحية قراءة التقارير. عادةً من كام ساعة لحد يوم، والأرقام هتظهر هنا لوحدها.</div>');
     $("aCard").innerHTML = '<h2><i class="dot" style="background:var(--series-2)"></i>أبل</h2>' + (aOk(m) ?
-      kv("تحميلات", n(A.t.d)) + kv("رجعوا نزّلوه تاني", n(A.t.r)) +
+      kv("تحميلات", n(A.t.d)) + kv("رجعوا نزّلوه تاني", n(A.t.r)) + kv("حدّثوه لنسخة جديدة", n(appleUpdates(m))) +
       '<div class="muted small">الأرقام لحد ' + (m.a.last ? fmtDay.format(parseDay(m.a.last)) : "–") + '</div>'
       : '<div class="note">⚠️ أرقام أبل مش واصلة دلوقتي.</div>');
 
     renderPeriod(m);
+    renderStars(m);
 
     // notes
     var notes = [
@@ -379,6 +421,9 @@
     drawChart(days, m);
     dayTable(days, m);
     countryTable(G.byC, A.byC, m);
+    renderStore(m, r);
+    renderDevices(m, r);
+    renderCrashes(m, r);
   }
 
   function drawChart(days, m) {
@@ -484,6 +529,135 @@
     }).join("");
     rows += '<tr><td><b>المجموع (' + n(list.length) + ' بلد)</b></td><td class="n"><b>' + (gOk(m) ? n(tg) : "…") + '</b></td><td class="n"><b>' + (aOk(m) ? n(ta) : "…") + '</b></td><td class="n tot">' + n(tg + ta) + "</td></tr>";
     $("ctyTable").innerHTML = '<thead><tr><th>البلد</th><th class="n">جوجل</th><th class="n">أبل</th><th class="n">المجموع</th></tr></thead><tbody>' + rows + "</tbody>";
+  }
+
+  // ---------- extra sections
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function starsTxt(v) { var r = Math.round(v || 0); return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r); }
+  function f1(x) { return new Intl.NumberFormat("ar-EG", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); }
+  function pct(x) { return new Intl.NumberFormat("ar-EG", { style: "percent", maximumFractionDigits: 0 }).format(x); }
+  function inRange(d, r) { return (!r.from || d >= r.from) && (!r.to || d <= r.to); }
+  function appleUpdates(m) { var t = 0; (m.a.rows || []).forEach(function (x) { if (x[2] === "u") t += x[5]; }); return t; }
+
+  // sum a {date: {key: {field}}} object over the period -> sorted [[key, value]]
+  function sumByKey(obj, r, field) {
+    var out = {};
+    Object.keys(obj || {}).forEach(function (d) {
+      if (!inRange(d, r)) return;
+      var ks = obj[d];
+      Object.keys(ks).forEach(function (k) { var v = field ? (ks[k] || {})[field] || 0 : ks[k] || 0; out[k] = (out[k] || 0) + v; });
+    });
+    return Object.keys(out).map(function (k) { return [k, out[k]]; }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function lastDayOf(obj, field) {
+    var ds = Object.keys(obj || {}).sort(); if (!ds.length) return [];
+    var ks = obj[ds[ds.length - 1]];
+    return Object.keys(ks).map(function (k) { return [k, (ks[k] || {})[field] || 0]; }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function hbars(list, color, label, max) {
+    if (!list.length) return '<p class="muted small">مفيش أرقام في المدة دي.</p>';
+    max = max || 6;
+    var shown = list.slice(0, max), rest = list.slice(max), top = shown[0][1] || 1;
+    if (rest.length) shown.push(["باقي (" + n(rest.length) + ")", rest.reduce(function (s, x) { return s + x[1]; }, 0)]);
+    return '<div class="hb">' + shown.map(function (x) {
+      return '<div class="lab">' + (label ? label(x[0]) : esc(x[0])) + '</div><div class="val">' + n(x[1]) + '</div>' +
+        '<div class="bar"><i style="width:' + Math.max(3, Math.round(x[1] / top * 100)) + '%;background:' + color + '"></i></div>';
+    }).join("") + "</div>";
+  }
+  var langNames = null; try { langNames = new Intl.DisplayNames(["ar"], { type: "language" }); } catch (e) {}
+  function langLabel(code) {
+    var c = String(code || "").replace("_", "-");
+    try { return langNames ? langNames.of(c) : c; } catch (e) { return esc(code); }
+  }
+  function srcLabel(k) {
+    var s = String(k).toLowerCase();
+    if (s.indexOf("search") >= 0) return "🔎 بحث جوه جوجل بلاي";
+    if (s.indexOf("explore") >= 0 || s.indexOf("browse") >= 0) return "🧭 تصفّح جوه جوجل بلاي";
+    if (s.indexOf("third") >= 0 || s.indexOf("referr") >= 0) return "🔗 لينكات من بره (موقعك، واتساب…)";
+    return esc(k);
+  }
+  function pending(store) { return '<div class="note">⏳ مستني ' + store + ' يفعّل الصلاحية، والأرقام هتظهر هنا لوحدها.</div>'; }
+
+  function renderStars(m) {
+    var html = "";
+    // Google: total average from the newest ratings day
+    if (gOk(m)) {
+      var rd = Object.keys(m.g.ratings || {}).sort(), ta = null;
+      for (var i = rd.length - 1; i >= 0; i--) { var t = (m.g.ratings[rd[i]] || {}).ta; if (t) { ta = t; break; } }
+      html += '<div class="rate"><span><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</span>' +
+        (ta ? '<span><span class="stars">' + starsTxt(ta) + '</span> <b>' + f1(ta) + '</b></span>' : '<span class="muted">لسه مفيش تقييم</span>') + "</div>";
+    } else {
+      html += '<div class="rate"><span><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</span><span class="muted">⏳ مستني التفعيل</span></div>';
+    }
+    // Apple: per country store, weighted together
+    var by = (m.a.stars || {}).by || {}, tn = 0, ts = 0, parts = [];
+    Object.keys(by).forEach(function (cc) { var x = by[cc]; if (x.n && x.avg) { tn += x.n; ts += x.n * x.avg; parts.push(flag(cc) + " " + cname(cc) + " " + n(x.n)); } });
+    html += '<div class="rate"><span><i class="dot" style="background:var(--series-2)"></i>أبل</span>' +
+      (tn ? '<span><span class="stars">' + starsTxt(ts / tn) + '</span> <b>' + f1(ts / tn) + '</b></span>' : '<span class="muted">لسه مفيش تقييم</span>') + "</div>";
+    if (tn) html += '<div class="muted small">أبل: ' + n(tn) + ' تقييم (' + parts.join("، ") + ')</div>';
+    $("starsBox").innerHTML = html;
+
+    var list = ((m.a.reviews || {}).list || []).concat(m.g.reviews || []);
+    list = list.filter(function (x) { return x.b || x.t; }).sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+    if (!list.length) { $("revBox").innerHTML = '<p class="muted">لسه مفيش تعليقات مكتوبة' + (gOk(m) ? "" : " (أبل). جوجل هيظهر بعد التفعيل") + ".</p>"; return; }
+    $("revBox").innerHTML = list.slice(0, 50).map(function (x) {
+      var store = x.s === "a" ? '<i class="dot" style="background:var(--series-2)"></i>أبل' : '<i class="dot" style="background:var(--series-1)"></i>جوجل';
+      var where = x.c ? flag(x.c) + " " + cname(x.c) : x.l ? langLabel(x.l) : "";
+      var when = x.d ? fmtDay.format(parseDay(x.d)) : "";
+      return '<div class="rev"><div class="meta"><span>' + store + '</span><span class="stars">' + starsTxt(x.r) + '</span><span>' + when + '</span><span>' + where + "</span></div>" +
+        (x.t ? '<div class="ttl">' + esc(x.t) + "</div>" : "") + (x.b ? '<div class="body">' + esc(x.b) + "</div>" : "") + "</div>";
+    }).join("");
+  }
+
+  function renderStore(m, r) {
+    if (!gOk(m)) { $("storeBox").innerHTML = pending("جوجل"); return; }
+    var st = m.g.store || {}, src = st.traffic_source || {}, cty = st.country || {};
+    var v = 0, a = 0;
+    Object.keys(src).forEach(function (d) { if (!inRange(d, r)) return; Object.keys(src[d]).forEach(function (k) { v += src[d][k].v || 0; a += src[d][k].a || 0; }); });
+    if (!v && !a) Object.keys(cty).forEach(function (d) { if (!inRange(d, r)) return; Object.keys(cty[d]).forEach(function (k) { v += cty[d][k].v || 0; a += cty[d][k].a || 0; }); });
+    var html = '<div class="big3"><div><b>' + n(v) + '</b><span>زاروا الصفحة</span></div><div><b>' + n(a) + '</b><span>نزّلوا منها</span></div><div><b>' + (v ? pct(a / v) : "–") + '</b><span>نسبة التحميل</span></div></div>';
+    html += "<h3>جم منين؟ (زيارات)</h3>" + hbars(sumByKey(src, r, "v"), "var(--series-1)", srcLabel);
+    html += "<h3>زيارات من كل بلد</h3>" + hbars(sumByKey(cty, r, "v"), "var(--series-1)", function (cc) { return flag(cc) + " " + cname(cc); });
+    $("storeBox").innerHTML = html;
+  }
+
+  function renderDevices(m, r) {
+    var html = "";
+    if (gOk(m)) {
+      var dims = m.g.dims || {};
+      var parts = [["device", "📱 أنواع الموبايلات", null], ["language", "🗣️ لغة الموبايل", langLabel], ["os_version", "🤖 نسخة أندرويد", null], ["app_version", "🔢 نسخة البرنامج", null]];
+      html += '<h3><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي (التحميلات في المدة دي)</h3>';
+      parts.forEach(function (p) {
+        var list = sumByKey(dims[p[0]], r, "ui"), note = "";
+        if (!list.length) { list = lastDayOf(dims[p[0]], "ad"); note = list.length ? ' <span class="muted small">(اللي عليها البرنامج دلوقتي)</span>' : ""; }
+        html += "<h3>" + p[1] + note + "</h3>" + hbars(list, "var(--series-1)", p[2]);
+      });
+    } else {
+      html += '<h3><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</h3>' + pending("جوجل");
+    }
+    if (aOk(m)) {
+      var dev = {}, ver = {};
+      (m.a.rows || []).forEach(function (x) {
+        if (!inRange(x[0], r)) return;
+        if (x[2] === "d") dev[x[3] || "?"] = (dev[x[3] || "?"] || 0) + x[5];
+        if (x[2] === "d" || x[2] === "u") ver[x[4] || "?"] = (ver[x[4] || "?"] || 0) + x[5];
+      });
+      var toList = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
+      html += '<h3><i class="dot" style="background:var(--series-2)"></i>أبل</h3>';
+      html += "<h3>📱 آيفون ولا آيباد (تحميلات)</h3>" + hbars(toList(dev), "var(--series-2)");
+      html += "<h3>🔢 نسخة البرنامج (تحميل + تحديث)</h3>" + hbars(toList(ver), "var(--series-2)", function (k) { return "نسخة " + esc(k); });
+    }
+    $("devBox").innerHTML = html;
+  }
+
+  function renderCrashes(m, r) {
+    if (!gOk(m)) { $("crashBox").innerHTML = '<p class="muted small">أبل مش بيدّي الأعطال في التقارير دي.</p>' + pending("جوجل"); return; }
+    var c = 0, a = 0, cr = m.g.crashes || {};
+    Object.keys(cr).forEach(function (d) { if (inRange(d, r)) { c += cr[d].c || 0; a += cr[d].a || 0; } });
+    var html = '<div class="big3"><div><b>' + n(c) + '</b><span>البرنامج قفل لوحده</span></div><div><b>' + n(a) + '</b><span>هنّج (ANR)</span></div><div><b>' + (c + a ? "⚠️" : "✅") + '</b><span>' + (c + a ? "محتاج نبص" : "تمام") + "</span></div></div>";
+    if (c + a) html += "<h3>على أنهي موبايلات؟</h3>" + hbars(sumByKey(m.g.crash_dev, r), "var(--series-1)");
+    html += '<p class="muted small">الأرقام دي من جوجل بلاي بس. أبل مش بيدّيها في التقارير دي.</p>';
+    $("crashBox").innerHTML = html;
   }
 
   // ---------- flow

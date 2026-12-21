@@ -375,15 +375,16 @@
     var G = sumG(m.gDays), A = sumA(m.aDays);
     var total = (gOk(m) ? G.t.ui : 0) + (aOk(m) ? A.t.d : 0);
     $("heroNum").textContent = n(total);
+    var upTo = function (d) { return d ? ' <span class="muted small">(لحد ' + shortDay(parseDay(d)) + ")</span>" : ""; };
     $("heroSplit").innerHTML =
-      '<span><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي <b>' + (gOk(m) ? n(G.t.ui) : "…") + '</b></span>' +
-      '<span><i class="dot" style="background:var(--series-2)"></i>أبل <b>' + (aOk(m) ? n(A.t.d) : "…") + '</b></span>';
+      '<span><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي <b>' + (gOk(m) ? n(G.t.ui) : "…") + "</b>" + (gOk(m) ? upTo(m.g.last) : "") + "</span>" +
+      '<span><i class="dot" style="background:var(--series-2)"></i>أبل <b>' + (aOk(m) ? n(A.t.d) : "…") + "</b>" + (aOk(m) ? upTo(m.a.last) : "") + "</span>";
 
     // store cards
     var act = activeNow(m.g);
     $("gCard").innerHTML = '<h2><i class="dot" style="background:var(--series-1)"></i>جوجل بلاي</h2>' + (gOk(m) ?
       kv("تحميلات", n(G.t.ui)) + kv("على الموبايلات دلوقتي", act == null ? "–" : n(act)) + kv("مسحوه", n(G.t.uu)) +
-      '<div class="muted small">الأرقام لحد ' + fmtDay.format(parseDay(m.g.last)) + '</div>'
+      '<div class="muted small">الأرقام لحد ' + fmtDay.format(parseDay(m.g.last)) + '. ملفات تقارير جوجل بتتأخر كام يوم عن شاشة Play Console.</div>'
       : '<div class="note">⏳ مستني جوجل يفعّل صلاحية قراءة التقارير. عادةً من كام ساعة لحد يوم، والأرقام هتظهر هنا لوحدها.</div>');
     $("aCard").innerHTML = '<h2><i class="dot" style="background:var(--series-2)"></i>أبل</h2>' + (aOk(m) ?
       kv("تحميلات", n(A.t.d)) + kv("رجعوا نزّلوه تاني", n(A.t.r)) + kv("حدّثوه لنسخة جديدة", n(appleUpdates(m))) +
@@ -395,7 +396,7 @@
 
     // notes
     var notes = [
-      "جوجل وأبل بيتأخروا يوم أو اتنين في الأرقام، فالنهارده وامبارح ممكن يكونوا ناقصين.",
+      "أبل بيتأخر يوم. جوجل بيتأخر أكتر: ملفات التقارير اللي الصفحة بتقراها بتوصل متأخرة كام يوم عن شاشة Play Console، والأيام الناقصة بتتضاف لوحدها أول ما جوجل ينزّلها.",
       "«تحميلات جوجل» = عدد الناس اللي نزّلوا البرنامج (المختبرين جوّاهم). «تحميلات أبل» = أول مرة بس، ومن غير التحديثات.",
       "البلد في أبل حسب بلد حساب أبل، مش مكان الشخص.",
       "الصفحة بتتحدّث لوحدها مرتين في اليوم (7 الصبح و5 العصر تقريباً)."
@@ -547,7 +548,10 @@
         '</td><td class="n">' + (aOk(m) ? n(r.a) : "…") + '</td><td class="n tot">' + n(r.t) + "</td></tr>";
     }).join("");
     rows += '<tr><td><b>المجموع (' + n(list.length) + ' بلد)</b></td><td class="n"><b>' + (gOk(m) ? n(tg) : "…") + '</b></td><td class="n"><b>' + (aOk(m) ? n(ta) : "…") + '</b></td><td class="n tot">' + n(tg + ta) + "</td></tr>";
-    $("ctyTable").innerHTML = '<thead><tr><th>البلد</th><th class="n">جوجل</th><th class="n">أبل</th><th class="n">المجموع</th></tr></thead><tbody>' + rows + "</tbody>";
+    var asOf = [];
+    if (gOk(m) && m.g.last) asOf.push("جوجل لحد " + fmtDay.format(parseDay(m.g.last)));
+    if (aOk(m) && m.a.last) asOf.push("أبل لحد " + fmtDay.format(parseDay(m.a.last)));
+    $("ctyTable").innerHTML = (asOf.length ? '<caption class="muted small" style="text-align:start;padding-bottom:6px">' + asOf.join(" · ") + "</caption>" : "") + '<thead><tr><th>البلد</th><th class="n">جوجل</th><th class="n">أبل</th><th class="n">المجموع</th></tr></thead><tbody>' + rows + "</tbody>";
   }
 
   // ---------- extra sections
